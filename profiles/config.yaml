@@ -36,6 +36,14 @@ patches:
   filter_local:
      keywords: ["github"]
 
+  # 4. 移除底包自带的免费公共订阅节点
+  server_remote:
+     keywords: ["Ruk1ng001"]
+
+  # 5. 移除已被 MitM 排除、不再需要的远程重写
+  rewrite_remote:
+     keywords: ["bdpan.ads.js", "bdpan.unlock.js", "UnblockURLinWeChat.conf", "GoofishAds.conf"]
+
 # ------------------------------------------------------------------------------
 # [通用] 全局设置 (General)
 # ------------------------------------------------------------------------------
@@ -153,6 +161,8 @@ http_backend:
 # [高级] 中间人攻击 (MITM)
 # ------------------------------------------------------------------------------
 mitm:
+  # 严格校验上游服务器 HTTPS 证书，提升安全性
+  skip_validating_cert: "false"
   # Hostname 列表 (追加/覆盖)
   # 这是一个很长的字符串，强烈建议放在文件里引用
-  #hostname: "file://rules/my_mitm_hosts.list"
+  hostname: "file://rules/my_mitm_hosts.list"

@@ -6,20 +6,44 @@ QX-Config-Sync 不只是一套“配置同步脚本”。它首先是一份面�
 
 **不想研究规则语法？直接使用生成好的配置。想自己掌控？Fork 后只维护一份 `config.yaml`，剩下的交给 GitHub Actions。**
 
-[立即使用本地化配置](https://raw.githubusercontent.com/suversal/qx-config-sync/main/MyQuantumultX_Local.conf) · [查看自动构建状态](https://github.com/suversal/qx-config-sync/actions)
+[立即使用本地化配置](https://raw.githubusercontent.com/Guoch0526/qx-config-sync/main/MyQuantumultX_Local.conf) · [查看自动构建状态](https://github.com/Guoch0526/qx-config-sync/actions)
 
 ---
 
 ## 🛡️ 它能做什么
 
 - **一键启用常用去广告规则**：集中管理 App、网页、视频等场景的分流与重写规则。
-- **覆盖常见应用场景**：项目当前整合了微博、知乎、小红书、哔哩哔哩、高德地图、网易、百度网盘、YouTube、Spotify 等相关规则。
+- **覆盖常见应用场景**：项目当前整合了微博、知乎、小红书、哔哩哔哩、高德地图、网易云音乐、彩云天气、YouTube、Spotify、网页去广告及主流 App 去开屏等相关规则。
+- **默认安全加固**：已移除底包免费公共节点、开启上游 HTTPS 证书严格校验，并对 110 个银行/金融/政务/重要账号/泛 CDN 域名做全局 MitM 排除。
 - **每天自动更新**：默认每天北京时间 06:00 拉取最新底包和上游规则，无需手动追更。
 - **把远程规则保存到自己的仓库**：降低上游链接失效、限速或变更带来的影响。
 - **保留完整控制权**：所有配置和规则公开可见，可增删、替换、审查，不依赖封闭服务。
 - **不仅能去广告**：同时支持自定义分流、策略组、DNS、MITM、重写和定时任务。
 
 > 去广告效果取决于上游规则、App 版本和 Quantumult X 的 MITM 配置，无法保证覆盖所有广告。部分 HTTPS 重写规则需要安装并信任 Quantumult X 证书后才会生效。
+
+---
+
+## 🔒 安全与隐私加固说明
+
+本仓库基于上游 `qx-config-sync` 进行了针对性的安全加固与规则精简，避免在去广告的同时引入隐私或中间人风险：
+
+1. **移除免费公共代理节点**：在 `profiles/config.yaml` 的 `patches.server_remote` 中自动过滤掉底包自带的 `Ruk1ng001` 免费订阅，不引入不明来源的公共节点。
+2. **开启上游 HTTPS 证书严格校验**：在 `profiles/config.yaml` 的 `mitm` 节点下设置 `skip_validating_cert: "false"`，严格校验上游服务器证书（如遇极少数 IP 直连或证书异常的 App 加载失败，可按需在 `rules/my_mitm_hosts.list` 中添加 `-域名` 排除）。
+3. **全局排除敏感域名 MitM 解密（共 110 个域名）**：通过 `rules/my_mitm_hosts.list` 使用 `-域名` 语法全局禁止解密以下分类域名（优先级高于所有远程重写，且每日自动同步不会被覆盖）：
+   - **银行与信用卡**：农行、建行、交行、浦发、中信、江苏农信等
+   - **证券、理财、支付与消费金融**：平安证券、富途/moomoo、银河、中信建投、华宝、雪球、同花顺、东方财富、Wind、大智慧、文华财经、京东金融、天星金融、度小满、合利宝等
+   - **政务、医保、医疗与交通实名**：国家医保、交管 12123、12306、平安好医生、健康 160、市民卡、ETC 等
+   - **运营商、邮箱、云盘与笔记**：移动/联通/电信、网易邮箱、139 邮箱、移动/天翼/百度/123/比特球云盘、印象笔记
+   - **微信安全中心**：`security.wechat.com`、`weixin110.qq.com`
+   - **远控、监控摄像头、路由器与智能家居**：向日葵/花生壳、萤石云、乐橙、小蚁、米家、京东云路由、中兴网关
+   - **车联网 App**：吉利、零跑、大众、长城、丰田、北汽、广汽本田、捷途
+   - **大型电商与快递**：淘宝、闲鱼、京东、拼多多、美团、顺丰、菜鸟
+   - **网页端重要账号与超宽泛 CDN**：OpenAI、Google、Bing、百度、StackOverflow、Reddit、YCombinator 及 `*.cloudfront.net`、`*.cdn77.org`
+4. **同步精简已排除域名对应的重写**：在 `patches.rewrite_remote` 中移除 `bdpan.ads.js`、`bdpan.unlock.js`、`UnblockURLinWeChat.conf`、`GoofishAds.conf`，减少无效规则拉取。
+5. **收归自有仓库控制权与脚本修复**：
+   - 将默认 `URL_RAW_PREFIX` 指向本仓库 `Guoch0526/qx-config-sync`，并修复 GitHub Actions 未配置对应 Secret 时空环境变量覆盖默认值的 Bug。
+   - 清理 `rules/my_custom.list` 中的原作者私人分流域名、`src/main.py` 中的重复函数定义及无效 Telegram 占位符，解决 `rules/filter_remote/GitHub.list` 大小写冲突残留。
 
 ---
 
@@ -33,7 +57,7 @@ QX-Config-Sync 不只是一套“配置同步脚本”。它首先是一份面�
 2. 复制下面的配置地址：
 
    ```text
-   https://raw.githubusercontent.com/suversal/qx-config-sync/main/MyQuantumultX_Local.conf
+   https://raw.githubusercontent.com/Guoch0526/qx-config-sync/main/MyQuantumultX_Local.conf
    ```
 
 3. 在 Quantumult X 中打开配置文件管理，选择“下载配置”，粘贴地址并导入。
@@ -88,7 +112,7 @@ QX-Config-Sync 不只是一套“配置同步脚本”。它首先是一份面�
 建议先尝试“下载配置”，使用本项目的本地化配置地址：
 
 ```text
-https://raw.githubusercontent.com/suversal/qx-config-sync/main/MyQuantumultX_Local.conf
+https://raw.githubusercontent.com/Guoch0526/qx-config-sync/main/MyQuantumultX_Local.conf
 ```
 
 如果当前网络无法访问 GitHub Raw，可以先在电脑或浏览器中下载 `MyQuantumultX_Local.conf`，发送到 iPhone 后再选择“导入配置”。
@@ -282,6 +306,10 @@ patches:
     keywords:
       - "Hijacking"   # 删除所有名字里带 "Hijacking" 的策略组
       - "广告"         # 删除所有名字里带 "广告" 的策略组
+  server_remote:
+    keywords: ["Ruk1ng001"] # 移除底包自带的免费公共订阅
+  rewrite_remote:
+    keywords: ["bdpan.ads.js", "bdpan.unlock.js", "UnblockURLinWeChat.conf", "GoofishAds.conf"] # 移除不需要的远程重写
 ```
 **作用**：在注入你的配置之前，先把底包里**你不想要的内容删掉**，让配置更干净。
 
@@ -428,9 +456,10 @@ task_local:
 ### 🔹 `mitm` - MITM 配置（可选）
 ```yaml
 mitm:
+  skip_validating_cert: "false" # 严格校验上游服务器 HTTPS 证书
   hostname: "file://rules/my_mitm_hosts.list"
 ```
-**作用**：配置 HTTPS 解密需要的域名列表。
+**作用**：配置 HTTPS 解密行为与域名列表。支持在 `rules/my_mitm_hosts.list` 中使用 `-域名`（减号前缀）全局排除敏感域名不进行 MitM 解密，优先级高于所有远程重写规则。
 
 > 💡 提示：如果域名很多，建议放在 `rules/` 目录下的单独文件里引用，不要直接写在 `config.yaml` 里，更干净。
 
@@ -494,6 +523,9 @@ A: Telegram 会通知你构建失败，并且告诉你错误原因。你可以�
 
 ## 📊 当前版本更新日志
 
+*   ✅ **安全加固**：开启 `skip_validating_cert = false`，全局 MitM 排除 110 个银行/金融/政务/运营商/邮箱云盘/监控智能家居/车联网/电商（含闲鱼）/网页重要账号与泛 CDN 域名
+*   ✅ **精简清理**：通过 `patches` 移除 `Ruk1ng001` 免费节点及 `bdpan` / `UnblockURLinWeChat` / `GoofishAds` 重写；清理原作者私人分流域名与 `GitHub.list` 大小写冲突残留
+*   ✅ **脚本修复**：将默认仓库前缀改为 `Guoch0526/qx-config-sync`，修复空环境变量覆盖默认值的 Bug，清理 `src/main.py` 重复函数与无效 Telegram 占位符
 *   ✅ 添加 Telegram 通知，成功失败都提醒，显示变化文件
 *   ✅ 添加 1 秒下载间隔，防止被风控拦截
 *   ✅ 统一 HTTP 客户端，更稳定
@@ -506,6 +538,7 @@ A: Telegram 会通知你构建失败，并且告诉你错误原因。你可以�
 
 本项目配置中使用了以下大佬分享的底包、规则和资源，在此特别感谢：
 
+*   **上游项目**: [suversal/qx-config-sync](https://github.com/suversal/qx-config-sync) - 提供了本项目的初始构建框架与自动化工作流
 *   **底包**: [ddgksf2013](https://github.com/ddgksf2013) - 提供了非常完善的 Quantumult X 基础配置
 *   **分流规则**: [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script) - 维护了完整全面的去广告和分流规则
 *   **去广告**:
